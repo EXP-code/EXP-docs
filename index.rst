@@ -134,8 +134,12 @@ mathematics used in EXP.
    :caption: Frequently Asked Questions (FAQ)
       
    faq
+   topics/gpu-allocation
 
 :doc:`faq`
+
+:doc:`topics/gpu-allocation`
+    Configure Slurm GPU binding and verify the device assigned to each EXP rank.
 
 
 How to solve specific problems
