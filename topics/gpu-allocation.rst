@@ -9,6 +9,13 @@ physical GPUs. `Slurm GPU scheduling <https://slurm.schedmd.com/gres.html>`__
 · `CUDA device
 enumeration <https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/environment-variables.html>`__
 
+.. attention::
+
+   The GPU allocation selection described here is available in the EXP
+   `devel` branch only!  You will need to ``git checkout devel`` and
+   recompile to use this feature.
+   
+
 Choose an assignment mode
 -------------------------
 
