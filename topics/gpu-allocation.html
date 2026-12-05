@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPU allocation and task binding &mdash; EXP 0.174 documentation</title>
+      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/graphviz.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/copybutton.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=f3991d63"></script>
+        <script src="../_static/doctools.js?v=888ff710"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../_static/copybutton.js?v=5eb1bb1e"></script>
+        <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="How to visualize the BFE bases used to make your coefficients" href="visualizing-bases.html" />
+    <link rel="prev" title="Are there pre-compiled versions of pyEXP and EXP?" href="../faq.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            EXP
+              <img src="../_static/exp_logo_white.png" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                7.x
+              </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">First steps</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../intro/overview.html">EXP at a glance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/install.html">Installation guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/tutorial.html">Tutorials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">EXP concepts</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="bfetheory.html">BFE theory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="codeintro.html">Code intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="timesseries.html">BFE time series analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="units.html">Units in EXP and pyEXP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multistep.html">N-Body optimization in EXP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="centering.html">Centering</a></li>
+<li class="toctree-l1"><a class="reference internal" href="yamlconfig.html">What is YAML?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="yamlconfig.html#an-annotated-exp-yaml-configuration">An annotated EXP YAML configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howtosim.html">How to run your own N-body simulation in EXP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exp-phase-space.html">The EXP phase-space format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="output-hdf5.html">EXP HDF5 Phase-Space Output</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Frequently Asked Questions (FAQ)</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">Are there pre-compiled versions of pyEXP and EXP?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#i-only-want-pyexp-do-i-need-c-to-compile-exp">I only want pyEXP, do I need C++ to compile EXP?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#why-would-i-use-exp-rather-than-pyexp">Why would I use EXP rather than pyEXP?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#what-hardware-do-i-need-to-run-exp-and-pyexp">What hardware do I need to run EXP and pyEXP?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#how-do-i-restart-exp-from-a-checkpoint">How do I restart EXP from a checkpoint?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#my-hpc-cluster-does-not-have-the-required-dependencies-what-are-my-options">My HPC cluster does not have the required dependencies.  What are my options?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#can-i-run-exp-or-pyexp-in-a-container">Can I run EXP or pyEXP in a container?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#i-got-a-seg-fault-now-what-do-i-do">I got a “seg fault”, now what do I do?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#how-can-i-do-a-calculation-with-phase-space-in-pyexp">How can I do a calculation with phase space in pyEXP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#what-do-these-parameters-mean">What do these parameters mean?</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">GPU allocation and task binding</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#choose-an-assignment-mode">Choose an assignment mode</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#one-gpu-per-slurm-task">One GPU per Slurm task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#two-gpus-per-node">Two GPUs per node</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#check-startup-diagnostics">Check startup diagnostics</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How to solve specific problems</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="visualizing-bases.html">How to visualize the BFE bases used to make your coefficients</a></li>
+<li class="toctree-l1"><a class="reference internal" href="making-coefficients.html">How to  generate coefficients from phase-space snapshots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="saving-coefficients.html">How to save and reuse your newly generated coefficients</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visualizing-fields.html">How to convert your coefficients back to physical fields</a></li>
+<li class="toctree-l1"><a class="reference internal" href="make-movies.html">Making movies of your BFE field quantities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="using-mssa.html">How to use mSSA with your coefficient series in pyEXP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="orbits.html">Generating orbits in your BFE potential fields</a></li>
+<li class="toctree-l1"><a class="reference internal" href="replay.html">Replaying a simulation using EXP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="EXP-output.html">How the EXP N-body code selects what and when to write data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="flatdisk.html">How to configure a razor-thin disk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="debug.html">Debugging EXP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Extending EXP</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="design.html">Software design goals and features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design.html#overall-organization-of-the-code">Overall organization of the code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design.html#parallel-usage">Parallel usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="usermodules.html">User modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="newforces.html">How to make a new EXP force</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">More about EXP</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../news.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributing.html">Contributing to EXP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../doxygen.html">Index to C++ classes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pybind11.html">Index to pyEXP classes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../versioning.html">Versioning and API stability</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">EXP</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">GPU allocation and task binding</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/topics/gpu-allocation.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="gpu-allocation-and-task-binding">
+<h1>GPU allocation and task binding<a class="headerlink" href="#gpu-allocation-and-task-binding" title="Link to this heading"></a></h1>
+<p>A CUDA-enabled EXP run uses one GPU per MPI rank. Slurm allocates GPUs to the
+job and can bind a subset to each task. EXP chooses a CUDA device from the
+list visible to the launched rank. CUDA ordinals start at zero within that
+list, so several ranks can all report ordinal zero while using different
+physical GPUs. <a class="reference external" href="https://slurm.schedmd.com/gres.html">Slurm GPU scheduling</a>
+· <a class="reference external" href="https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/environment-variables.html">CUDA device
+enumeration</a></p>
+<div class="admonition attention">
+<p class="admonition-title">Attention</p>
+<p>The GPU allocation selection described here is available in the EXP
+<cite>devel</cite> branch only!  You will need to <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">checkout</span> <span class="pre">devel</span></code> and
+recompile to use this feature.</p>
+</div>
+<section id="choose-an-assignment-mode">
+<h2>Choose an assignment mode<a class="headerlink" href="#choose-an-assignment-mode" title="Link to this heading"></a></h2>
+<p>Set <code class="docutils literal notranslate"><span class="pre">gpu_assignment</span></code> in the existing <code class="docutils literal notranslate"><span class="pre">Global</span></code> block of your EXP YAML file.</p>
+<table class="docutils align-default">
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 78%" />
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Mode</p></th>
+<th class="head"><p>Device selection</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">auto</span></code> (default)</p></td>
+<td><p>Uses ordinal zero when exactly one GPU is visible. With multiple
+visible GPUs, a rank is eligible if its node-local index is less than
+the larger of its visible GPU count and <code class="docutils literal notranslate"><span class="pre">ngpus</span></code>. Eligible ranks
+select by node-local index modulo the visible GPU count.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">task</span></code></p></td>
+<td><p>Uses <code class="docutils literal notranslate"><span class="pre">gpu_ordinal</span></code> within each rank’s visible list. The ordinal
+defaults to zero and must be visible to every rank. EXP warns if
+ranks on the same node select the same GPU UUID.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">node</span></code></p></td>
+<td><p>Requires all ranks on each node to see the same GPUs in the same
+order. EXP assigns one GPU per rank by node-local index. Set
+<code class="docutils literal notranslate"><span class="pre">gpu_allow_sharing:</span> <span class="pre">true</span></code> to allow round-robin sharing when there
+are more ranks than GPUs.</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">ngpus</span></code> controls the legacy cutoff in <code class="docutils literal notranslate"><span class="pre">auto</span></code>. In <code class="docutils literal notranslate"><span class="pre">node</span></code> mode, use
+<code class="docutils literal notranslate"><span class="pre">gpu_allow_sharing</span></code> to opt into sharing. For a CPU-only run, set
+<code class="docutils literal notranslate"><span class="pre">use_cuda:</span> <span class="pre">false</span></code>. With CUDA enabled, every EXP rank needs a visible GPU.</p>
+</section>
+<section id="one-gpu-per-slurm-task">
+<h2>One GPU per Slurm task<a class="headerlink" href="#one-gpu-per-slurm-task" title="Link to this heading"></a></h2>
+<p>Use <code class="docutils literal notranslate"><span class="pre">task</span></code> mode when Slurm gives each task its own GPU. With eight tasks,
+the following request allocates eight GPUs across the nodes Slurm selects.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+<span class="c1">#SBATCH --ntasks=8</span>
+<span class="c1">#SBATCH --gpus-per-task=1</span>
+<span class="c1">#SBATCH --cpus-per-task=1</span>
+
+srun<span class="w"> </span>--gpus-per-task<span class="o">=</span><span class="m">1</span><span class="w"> </span>exp<span class="w"> </span>--config<span class="w"> </span>run.yml
+</pre></div>
+</div>
+<p>Add these keys to the configuration.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">Global</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">use_cuda</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">gpu_assignment</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">task</span>
+</pre></div>
+</div>
+<p>Expect <code class="docutils literal notranslate"><span class="pre">[0/1]</span></code> on every rank. Check that the selected UUIDs are distinct
+among ranks on the same node. If you allocate two GPUs per task and want each
+rank to use the second GPU in its visible list, set <code class="docutils literal notranslate"><span class="pre">gpu_ordinal:</span> <span class="pre">1</span></code>. EXP
+still uses one GPU per rank.</p>
+</section>
+<section id="two-gpus-per-node">
+<h2>Two GPUs per node<a class="headerlink" href="#two-gpus-per-node" title="Link to this heading"></a></h2>
+<p>Use <code class="docutils literal notranslate"><span class="pre">node</span></code> mode when all ranks on each node see the same allocated GPU pool.
+This job starts two ranks on each of three nodes and assigns a distinct GPU to
+each rank.</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
+<span class="c1">#SBATCH --nodes=3</span>
+<span class="c1">#SBATCH --ntasks=6</span>
+<span class="c1">#SBATCH --ntasks-per-node=2</span>
+<span class="c1">#SBATCH --cpus-per-task=4</span>
+<span class="c1">#SBATCH --gres=gpu:2</span>
+
+srun<span class="w"> </span>--gpu-bind<span class="o">=</span>none<span class="w"> </span>exp<span class="w"> </span>--config<span class="w"> </span>run.yml
+</pre></div>
+</div>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">Global</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">use_cuda</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">gpu_assignment</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">node</span>
+<span class="w">  </span><span class="nt">nthrds</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
+</pre></div>
+</div>
+<p>Expect <code class="docutils literal notranslate"><span class="pre">[0/2]</span></code> and <code class="docutils literal notranslate"><span class="pre">[1/2]</span></code> on each node. To place four ranks on each node
+with the same two GPUs per node, request twelve tasks and four tasks per node,
+then add <code class="docutils literal notranslate"><span class="pre">gpu_allow_sharing:</span> <span class="pre">true</span></code> to the <code class="docutils literal notranslate"><span class="pre">Global</span></code> block. Node-local ranks
+0 and 2 use ordinal 0, while ranks 1 and 3 use ordinal 1.</p>
+<p>Add your site’s partition, time limit and other required options to the
+examples. If your site uses a different MPI launcher, use the site’s launch
+command and verify GPU visibility inside the launched ranks. CPU allocation
+and affinity can affect task placement and Slurm’s GPU binding. Set EXP’s
+<code class="docutils literal notranslate"><span class="pre">nthrds</span></code> to match the CPU resources you intend each rank to use.</p>
+</section>
+<section id="check-startup-diagnostics">
+<h2>Check startup diagnostics<a class="headerlink" href="#check-startup-diagnostics" title="Link to this heading"></a></h2>
+<p>Search the job log for <code class="docutils literal notranslate"><span class="pre">CUDA</span> <span class="pre">assignment</span></code>. Each line identifies the host,
+rank, node-local rank, visible device count, <code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code>,
+assignment mode, selected ordinal and GPU UUID. The subsequent
+<code class="docutils literal notranslate"><span class="pre">setting</span> <span class="pre">CUDA</span> <span class="pre">device</span></code> line reports the ordinal and visible count as
+<code class="docutils literal notranslate"><span class="pre">[ordinal/count]</span></code>.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">node</span></code> mode reports different ordered GPU lists, check the job step’s
+binding. For intentional per-task GPU binding, select <code class="docutils literal notranslate"><span class="pre">task</span></code> mode. If
+<code class="docutils literal notranslate"><span class="pre">task</span></code> mode reports an invalid ordinal, check the visible count on the
+failing rank and select an ordinal valid for every rank.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../faq.html" class="btn btn-neutral float-left" title="Are there pre-compiled versions of pyEXP and EXP?" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="visualizing-bases.html" class="btn btn-neutral float-right" title="How to visualize the BFE bases used to make your coefficients" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023-2026, EXP-code collaboration.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
