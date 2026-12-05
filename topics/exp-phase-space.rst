@@ -100,12 +100,12 @@ The HDF5 schema takes the following form::
   │ ├── num_aux_ints (int)
   │ └── num_aux_floats (int)
   └── particles/ (Group)
-  ├── index (Dataset, unsigned long)
-  ├── m (Dataset, float/double)
-  ├── x, y, z (Datasets, float/double)
-  ├── u, v, w (Datasets, float/double)
-  ├── aux_int_0, aux_int_1, ... (Datasets, int)
-  └── aux_float_0, aux_float_1, ... (Datasets, float/double)
+      ├── index (Dataset, unsigned long)
+      ├── m (Dataset, float/double)
+      ├── x, y, z (Datasets, float/double)
+      ├── u, v, w (Datasets, float/double)
+      ├── aux_int_0, aux_int_1, ... (Datasets, int)
+      └── aux_float_0, aux_float_1, ... (Datasets, float/double)
 
 Main features:
 
