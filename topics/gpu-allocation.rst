@@ -16,10 +16,42 @@ enumeration <https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/e
    recompile to use this feature.
    
 
+Running on an unknown allocation
+--------------------------------
+
+Use the same configuration whether the scheduler places the job on one
+node or several. Add these settings to the existing global block.
+
+.. code:: yaml
+
+   Global:
+     use_cuda: true
+     gpu_assignment: auto
+     gpu_allow_sharing: false
+
+On each node, ranks exchange their visible GPU UUIDs in CUDA ordinal order.
+EXP looks for a distinct GPU for each rank, respecting the devices the
+launcher made visible. It can revise earlier choices. For example, if rank
+0 sees A and B and rank 1 sees only A, EXP assigns B to rank 0 and A to
+rank 1. Different nodes can have different numbers of GPUs and ranks.
+
+By default, ``auto`` stops the job if any node cannot assign a distinct GPU
+to each local rank. Multiple ranks can run on the same node as long as
+each has its own GPU.
+
+Set ``gpu_allow_sharing: true`` to allow multiple ranks to use the same GPU.
+EXP then prefers unused GPUs and balances rank counts as visibility permits.
+With four ranks seeing the same two GPUs in the
+same order, the selected ordinals are 0, 1, 0, 1. Sharing does not reserve
+GPU memory for each rank.
+
+Remove ``ngpus`` from older configurations. EXP no longer accepts this key.
+Request GPUs through the scheduler. EXP cannot use a GPU hidden from a
+rank or change the number of MPI ranks. Every CUDA rank must see at least
+one GPU, even with sharing enabled. For CPU runs use ``use_cuda: false``.
+
 Choose an assignment mode
 -------------------------
-
-Set ``gpu_assignment`` in the existing ``Global`` block of your EXP YAML file.
 
 .. list-table::
    :header-rows: 1
@@ -28,23 +60,22 @@ Set ``gpu_assignment`` in the existing ``Global`` block of your EXP YAML file.
    * - Mode
      - Device selection
    * - ``auto`` (default)
-     - Uses ordinal zero when exactly one GPU is visible. With multiple
-       visible GPUs, a rank is eligible if its node-local index is less than
-       the larger of its visible GPU count and ``ngpus``. Eligible ranks
-       select by node-local index modulo the visible GPU count.
+     - Matches ranks to visible GPU UUIDs independently on each node.
+       Requires distinct GPUs unless sharing is explicitly enabled.
    * - ``task``
      - Uses ``gpu_ordinal`` within each rank's visible list. The ordinal
        defaults to zero and must be visible to every rank. EXP warns if
        ranks on the same node select the same GPU UUID.
-   * - ``node``
-     - Requires all ranks on each node to see the same GPUs in the same
-       order. EXP assigns one GPU per rank by node-local index. Set
-       ``gpu_allow_sharing: true`` to allow round-robin sharing when there
-       are more ranks than GPUs.
+   * - ``node`` (deprecated)
+     - Alias for ``auto`` for backward compatibility. Rank 0 prints a
+       migration warning. Replace ``gpu_assignment: node`` with
+       ``gpu_assignment: auto``. EXP no longer requires identical GPU
+       lists or ordering across ranks.
 
-``ngpus`` controls the legacy cutoff in ``auto``. In ``node`` mode, use
-``gpu_allow_sharing`` to opt into sharing. For a CPU-only run, set
-``use_cuda: false``. With CUDA enabled, every EXP rank needs a visible GPU.
+Both examples below work with ``auto``. Choose ``task`` only to force a
+particular ordinal. It warns
+about duplicate selections even when sharing is disabled and does not
+redistribute ranks.
 
 One GPU per Slurm task
 ----------------------
@@ -77,7 +108,7 @@ still uses one GPU per rank.
 Two GPUs per node
 -----------------
 
-Use ``node`` mode when all ranks on each node see the same allocated GPU pool.
+Use ``auto`` mode when all ranks on each node see the same allocated GPU pool.
 This job starts two ranks on each of three nodes and assigns a distinct GPU to
 each rank.
 
@@ -96,13 +127,12 @@ each rank.
 
    Global:
      use_cuda: true
-     gpu_assignment: node
+     gpu_assignment: auto
      nthrds: 4
 
 Expect ``[0/2]`` and ``[1/2]`` on each node. To place four ranks on each node
-with the same two GPUs per node, request twelve tasks and four tasks per node,
-then add ``gpu_allow_sharing: true`` to the ``Global`` block. Node-local ranks
-0 and 2 use ordinal 0, while ranks 1 and 3 use ordinal 1.
+with the same two GPUs per node, request twelve tasks and four tasks per node.
+Set ``gpu_allow_sharing: true`` in ``Global``. Node-local ranks 0 and 2 use ordinal 0, while ranks 1 and 3 use ordinal 1.
 
 Add your site's partition, time limit and other required options to the
 examples. If your site uses a different MPI launcher, use the site's launch
@@ -113,13 +143,16 @@ and affinity can affect task placement and Slurm's GPU binding. Set EXP's
 Check startup diagnostics
 -------------------------
 
+Look for ``CUDA placement`` once per node. The summary groups MPI ranks
+by selected GPU UUID and goes to standard error if any GPU is
+shared. Each shared GPU has a ``WARNING`` with the number and IDs of its
+MPI ranks. If sharing is unexpected, check the launcher's GPU binding.
+
 Search the job log for ``CUDA assignment``. Each line identifies the host,
 rank, node-local rank, visible device count, ``CUDA_VISIBLE_DEVICES``,
 assignment mode, selected ordinal and GPU UUID. The subsequent
 ``setting CUDA device`` line reports the ordinal and visible count as
 ``[ordinal/count]``.
 
-If ``node`` mode reports different ordered GPU lists, check the job step's
-binding. For intentional per-task GPU binding, select ``task`` mode. If
-``task`` mode reports an invalid ordinal, check the visible count on the
+If ``task`` mode reports an invalid ordinal, check the visible count on the
 failing rank and select an ordinal valid for every rank.
