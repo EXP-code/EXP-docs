@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+  <meta charset="utf-8" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EXP HDF5 Phase-Space Output &mdash; EXP 0.174 documentation</title>
+      <link rel="stylesheet" href="../_static/pygments.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/css/theme.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/graphviz.css" type="text/css" />
+      <link rel="stylesheet" href="../_static/copybutton.css" type="text/css" />
+  <!--[if lt IE 9]>
+    <script src="../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../_static/documentation_options.js?v=f3991d63"></script>
+        <script src="../_static/doctools.js?v=888ff710"></script>
+        <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../_static/copybutton.js?v=5eb1bb1e"></script>
+        <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Are there pre-compiled versions of pyEXP and EXP?" href="../faq.html" />
+    <link rel="prev" title="The EXP phase-space format" href="exp-phase-space.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            EXP
+              <img src="../_static/exp_logo_white.png" class="logo" alt="Logo"/>
+          </a>
+              <div class="version">
+                7.x
+              </div>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">First steps</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../intro/overview.html">EXP at a glance</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/install.html">Installation guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../intro/tutorial.html">Tutorials</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">EXP concepts</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="bfetheory.html">BFE theory</a></li>
+<li class="toctree-l1"><a class="reference internal" href="codeintro.html">Code intro</a></li>
+<li class="toctree-l1"><a class="reference internal" href="timesseries.html">BFE time series analysis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="units.html">Units in EXP and pyEXP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="multistep.html">N-Body optimization in EXP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="centering.html">Centering</a></li>
+<li class="toctree-l1"><a class="reference internal" href="yamlconfig.html">What is YAML?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="yamlconfig.html#an-annotated-exp-yaml-configuration">An annotated EXP YAML configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="howtosim.html">How to run your own N-body simulation in EXP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="exp-phase-space.html">The EXP phase-space format</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">EXP HDF5 Phase-Space Output</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#overview">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#file-structure">File Structure</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#core-particle-datasets">Core Particle Datasets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#data-types-and-precision">Data Types and Precision</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#module-force-contributed-fields">Module/Force-Contributed Fields</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#particle-ordering-and-alignment">Particle Ordering and Alignment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#metadata-and-attributes">Metadata and Attributes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#compatibility-notes">Compatibility Notes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#recommended-reader-strategy">Recommended Reader Strategy</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#minimal-python-example">Minimal Python Example</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#developer-notes">Developer Notes</a></li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Frequently Asked Questions (FAQ)</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html">Are there pre-compiled versions of pyEXP and EXP?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#i-only-want-pyexp-do-i-need-c-to-compile-exp">I only want pyEXP, do I need C++ to compile EXP?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#why-would-i-use-exp-rather-than-pyexp">Why would I use EXP rather than pyEXP?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#what-hardware-do-i-need-to-run-exp-and-pyexp">What hardware do I need to run EXP and pyEXP?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#how-do-i-restart-exp-from-a-checkpoint">How do I restart EXP from a checkpoint?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#my-hpc-cluster-does-not-have-the-required-dependencies-what-are-my-options">My HPC cluster does not have the required dependencies.  What are my options?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#can-i-run-exp-or-pyexp-in-a-container">Can I run EXP or pyEXP in a container?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#i-got-a-seg-fault-now-what-do-i-do">I got a “seg fault”, now what do I do?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#how-can-i-do-a-calculation-with-phase-space-in-pyexp">How can I do a calculation with phase space in pyEXP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../faq.html#what-do-these-parameters-mean">What do these parameters mean?</a></li>
+<li class="toctree-l1"><a class="reference internal" href="gpu-allocation.html">GPU allocation and task binding</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">How to solve specific problems</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="visualizing-bases.html">How to visualize the BFE bases used to make your coefficients</a></li>
+<li class="toctree-l1"><a class="reference internal" href="making-coefficients.html">How to  generate coefficients from phase-space snapshots</a></li>
+<li class="toctree-l1"><a class="reference internal" href="saving-coefficients.html">How to save and reuse your newly generated coefficients</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visualizing-fields.html">How to convert your coefficients back to physical fields</a></li>
+<li class="toctree-l1"><a class="reference internal" href="make-movies.html">Making movies of your BFE field quantities</a></li>
+<li class="toctree-l1"><a class="reference internal" href="using-mssa.html">How to use mSSA with your coefficient series in pyEXP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="orbits.html">Generating orbits in your BFE potential fields</a></li>
+<li class="toctree-l1"><a class="reference internal" href="replay.html">Replaying a simulation using EXP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="EXP-output.html">How the EXP N-body code selects what and when to write data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="flatdisk.html">How to configure a razor-thin disk</a></li>
+<li class="toctree-l1"><a class="reference internal" href="debug.html">Debugging EXP</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Extending EXP</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="design.html">Software design goals and features</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design.html#overall-organization-of-the-code">Overall organization of the code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="design.html#parallel-usage">Parallel usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="usermodules.html">User modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="newforces.html">How to make a new EXP force</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">More about EXP</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../news.html">Release notes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributing.html">Contributing to EXP</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../doxygen.html">Index to C++ classes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../pybind11.html">Index to pyEXP classes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../versioning.html">Versioning and API stability</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">EXP</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">EXP HDF5 Phase-Space Output</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/topics/output-hdf5.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="exp-hdf5-phase-space-output">
+<h1>EXP HDF5 Phase-Space Output<a class="headerlink" href="#exp-hdf5-phase-space-output" title="Link to this heading"></a></h1>
+<section id="overview">
+<span id="index-0"></span><h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<p>Creation of EXP HDF5 phase-space snapshots is configured using the
+<code class="docutils literal notranslate"><span class="pre">outhdf5</span></code> entry in the <code class="docutils literal notranslate"><span class="pre">Output</span></code> stanza of the main
+<a class="reference internal" href="yamlconfig.html#yamlconfig"><span class="std std-ref">YAML configuration</span></a>.</p>
+<p>The EXP HDF5 output path is orchestrated by <code class="docutils literal notranslate"><span class="pre">src/OutHDF5.cc</span></code>.  Its
+role is to collect phase-space and per-particle metadata from the
+runtime particle/component structures, then serialize them into an
+HDF5 snapshot.</p>
+<p>At a high level:</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">OutHDF5</span></code> creates an output file and snapshot-level metadata.</p></li>
+<li><p>It iterates over active components/particle containers.</p></li>
+<li><p>It writes core phase-space arrays (mass, position, velocity, etc.).</p></li>
+<li><p>It invokes helper/adapter routines in force implementations and
+particle-related structures to emit additional derived or
+model-specific fields.</p></li>
+<li><p>It finalizes the file with attributes needed for downstream
+analysis and restart compatibility.</p></li>
+</ol>
+<p>This design keeps HDF5 writing centralized while allowing each physics
+module to contribute fields in a modular way.</p>
+</section>
+<section id="file-structure">
+<h2>File Structure<a class="headerlink" href="#file-structure" title="Link to this heading"></a></h2>
+<p>A typical EXP HDF5 snapshot is organized around:</p>
+<ul class="simple">
+<li><p><strong>global file attributes</strong> (snapshot metadata),</p></li>
+<li><p><strong>component groups</strong> (one per EXP component),</p></li>
+<li><p><strong>datasets within each component</strong> for particle properties.</p></li>
+</ul>
+<p>Conceptually:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/
+├── Attributes
+│   ├── time
+│   ├── step
+│   ├── code_version        (if available)
+│   └── ...
+├── components/
+│   ├── &lt;component_0&gt;/
+│   │   ├── Attributes
+│   │   │   ├── num_particles
+│   │   │   ├── component_name
+│   │   │   └── ...
+│   │   ├── m               (N)
+│   │   ├── x, y, z         (N each)
+│   │   ├── u, v, w         (N each)
+│   │   ├── id / index      (optional, N)
+│   │   ├── aux_*           (optional)
+│   │   └── force-added fields (optional)
+│   └── &lt;component_1&gt;/
+│       └── ...
+└── ...
+</pre></div>
+</div>
+<p>Exact group/dataset names may vary slightly with component type and
+output options.</p>
+<p>The defining behavior is that <code class="docutils literal notranslate"><span class="pre">OutHDF5</span></code> writes canonical phase-space
+fields and then appends optional/helper-provided fields.</p>
+</section>
+<section id="core-particle-datasets">
+<h2>Core Particle Datasets<a class="headerlink" href="#core-particle-datasets" title="Link to this heading"></a></h2>
+<p>For each component, the core phase-space representation is written in
+<strong>structure-of-arrays</strong> form:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">m</span></code>: particle mass</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">z</span></code>: Cartesian position</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code>: Cartesian velocity</p></li>
+</ul>
+<p>All arrays have length <code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">=</span> <span class="pre">num_particles</span></code> in that component.</p>
+<p>Optional canonical fields may include:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">index</span></code> (or equivalent particle identifier)</p></li>
+<li><p>integer or floating auxiliary arrays (e.g. <code class="docutils literal notranslate"><span class="pre">aux_int_*</span></code>, <code class="docutils literal notranslate"><span class="pre">aux_float_*</span></code>)</p></li>
+</ul>
+</section>
+<section id="data-types-and-precision">
+<h2>Data Types and Precision<a class="headerlink" href="#data-types-and-precision" title="Link to this heading"></a></h2>
+<p>The writer supports floating-point output compatible with the
+in-memory particle representation and/or configured output
+precision. In practice:</p>
+<ul class="simple">
+<li><p>kinematic/scalar fields are written as <code class="docutils literal notranslate"><span class="pre">float</span></code> or <code class="docutils literal notranslate"><span class="pre">double</span></code> datasets,</p></li>
+<li><p>integer-like metadata (IDs, discrete tags) are written as integer datasets.</p></li>
+</ul>
+<p>If mixed precision is enabled by upstream code paths, fields may not
+all share the same floating type. Consumers should inspect each
+dataset dtype rather than assume uniform precision.</p>
+</section>
+<section id="module-force-contributed-fields">
+<h2>Module/Force-Contributed Fields<a class="headerlink" href="#module-force-contributed-fields" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">OutHDF5.cc</span></code> delegates module-specific output to helper methods in
+force implementations and related particle structures. This enables
+adding fields such as:</p>
+<ul class="simple">
+<li><p>potentials,</p></li>
+<li><p>accelerations,</p></li>
+<li><p>diagnostics or basis-expansion terms,</p></li>
+<li><p>solver- or force-specific per-particle quantities.</p></li>
+</ul>
+<p>Expected behavior:</p>
+<ul class="simple">
+<li><p>these datasets are aligned 1:1 with the particle ordering used for
+core phase-space arrays,</p></li>
+<li><p>helpers only write fields they own/understand,</p></li>
+<li><p>absent modules imply absent optional datasets.</p></li>
+</ul>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>Downstream analysis scripts should treat non-core fields as
+optional and test for dataset existence.</p>
+</div>
+</section>
+<section id="particle-ordering-and-alignment">
+<h2>Particle Ordering and Alignment<a class="headerlink" href="#particle-ordering-and-alignment" title="Link to this heading"></a></h2>
+<p>Within a component group, all per-particle arrays are expected to use
+the same row index convention:</p>
+<ul class="simple">
+<li><p>entry <code class="docutils literal notranslate"><span class="pre">i</span></code> in <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">z</span></code>, <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code>, <code class="docutils literal notranslate"><span class="pre">m</span></code> (and
+optional arrays) refers to the same particle.</p></li>
+<li><p>if <code class="docutils literal notranslate"><span class="pre">index</span></code>/ID is present, it provides a stable external key for
+cross-snapshot tracking.</p></li>
+</ul>
+<p>When joining fields, use either:</p>
+<ol class="arabic simple">
+<li><p>direct array index alignment (fast path), or</p></li>
+<li><p>explicit key alignment through <code class="docutils literal notranslate"><span class="pre">index</span></code> if reordering is possible
+in your pipeline.</p></li>
+</ol>
+</section>
+<section id="metadata-and-attributes">
+<h2>Metadata and Attributes<a class="headerlink" href="#metadata-and-attributes" title="Link to this heading"></a></h2>
+<p>Snapshot- and component-level HDF5 attributes are used to capture
+context needed for interpretation and reproducibility, commonly
+including:</p>
+<ul class="simple">
+<li><p>simulation time,</p></li>
+<li><p>step/cycle number,</p></li>
+<li><p>component identity and particle counts,</p></li>
+<li><p>run/build annotations (if configured).</p></li>
+</ul>
+<p>Consumers should read attributes first and use them to validate assumptions (units, step identity, component semantics).</p>
+</section>
+<section id="compatibility-notes">
+<h2>Compatibility Notes<a class="headerlink" href="#compatibility-notes" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>The HDF5 output path is designed to coexist with legacy formats.</p></li>
+<li><p>Existing ASCII workflows remain usable where supported by EXP
+input/output logic.</p></li>
+<li><p>HDF5 should be preferred for modern analysis due to typed datasets,
+compression support, and robust metadata handling.</p></li>
+</ul>
+</section>
+<section id="recommended-reader-strategy">
+<h2>Recommended Reader Strategy<a class="headerlink" href="#recommended-reader-strategy" title="Link to this heading"></a></h2>
+<p>When building analysis tools:</p>
+<ol class="arabic simple">
+<li><p>Open file-level attributes and record snapshot metadata.</p></li>
+<li><p>Enumerate component groups dynamically (do not hardcode names).</p></li>
+<li><p>Read required core datasets (<code class="docutils literal notranslate"><span class="pre">m</span></code>, <code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>, <code class="docutils literal notranslate"><span class="pre">z</span></code>, <code class="docutils literal notranslate"><span class="pre">u</span></code>, <code class="docutils literal notranslate"><span class="pre">v</span></code>, <code class="docutils literal notranslate"><span class="pre">w</span></code>).</p></li>
+<li><p>Probe for optional datasets (<code class="docutils literal notranslate"><span class="pre">index</span></code>, aux fields, force-specific fields).</p></li>
+<li><p>Validate per-component array lengths before combining fields.</p></li>
+<li><p>Gracefully skip unknown optional fields.</p></li>
+</ol>
+</section>
+<section id="minimal-python-example">
+<h2>Minimal Python Example<a class="headerlink" href="#minimal-python-example" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">h5py</span>
+
+<span class="k">with</span> <span class="n">h5py</span><span class="o">.</span><span class="n">File</span><span class="p">(</span><span class="s2">"snapshot.h5"</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+    <span class="c1"># Example: inspect top-level metadata</span>
+    <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">f</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"file attr"</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
+
+    <span class="n">comps</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"components"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">comps</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"No 'components' group found"</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">cname</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">comps</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\\</span><span class="s2">nComponent: </span><span class="si">{</span><span class="n">cname</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">n</span> <span class="o">=</span> <span class="n">g</span><span class="o">.</span><span class="n">attrs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"num_particles"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"N ="</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+
+        <span class="c1"># Required core fields (typical)</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">g</span><span class="p">[</span><span class="s2">"m"</span><span class="p">][:]</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">g</span><span class="p">[</span><span class="s2">"x"</span><span class="p">][:];</span> <span class="n">y</span> <span class="o">=</span> <span class="n">g</span><span class="p">[</span><span class="s2">"y"</span><span class="p">][:];</span> <span class="n">z</span> <span class="o">=</span> <span class="n">g</span><span class="p">[</span><span class="s2">"z"</span><span class="p">][:]</span>
+        <span class="n">u</span> <span class="o">=</span> <span class="n">g</span><span class="p">[</span><span class="s2">"u"</span><span class="p">][:];</span> <span class="n">v</span> <span class="o">=</span> <span class="n">g</span><span class="p">[</span><span class="s2">"v"</span><span class="p">][:];</span> <span class="n">w</span> <span class="o">=</span> <span class="n">g</span><span class="p">[</span><span class="s2">"w"</span><span class="p">][:]</span>
+
+        <span class="c1"># Optional fields</span>
+        <span class="n">idx</span> <span class="o">=</span> <span class="n">g</span><span class="p">[</span><span class="s2">"index"</span><span class="p">][:]</span> <span class="k">if</span> <span class="s2">"index"</span> <span class="ow">in</span> <span class="n">g</span> <span class="k">else</span> <span class="kc">None</span>
+
+        <span class="c1"># Enumerate extra module-provided fields</span>
+        <span class="n">core</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"m"</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">,</span> <span class="s2">"z"</span><span class="p">,</span> <span class="s2">"u"</span><span class="p">,</span> <span class="s2">"v"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">,</span> <span class="s2">"index"</span><span class="p">}</span>
+        <span class="n">extras</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">g</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">core</span><span class="p">]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"extra fields:"</span><span class="p">,</span> <span class="n">extras</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="developer-notes">
+<h2>Developer Notes<a class="headerlink" href="#developer-notes" title="Link to this heading"></a></h2>
+<p>For contributors extending output:</p>
+<ul class="simple">
+<li><p>Keep new datasets strictly per-particle and shape-consistent with
+component <code class="docutils literal notranslate"><span class="pre">N</span></code>.</p></li>
+<li><p>Prefer explicit names and add matching attribute documentation when
+semantics are non-obvious.</p></li>
+<li><p>Avoid changing meaning of existing dataset names across releases.</p></li>
+<li><p>If adding force/helper fields, ensure they are emitted only when
+valid and initialized.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="exp-phase-space.html" class="btn btn-neutral float-left" title="The EXP phase-space format" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../faq.html" class="btn btn-neutral float-right" title="Are there pre-compiled versions of pyEXP and EXP?" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023-2026, EXP-code collaboration.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
